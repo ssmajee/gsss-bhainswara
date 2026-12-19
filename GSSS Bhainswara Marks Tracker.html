@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1E1B4B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GSSS Bhainswara" />
+  <title>GSSS Bhainswara — Marks Tracker</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              deep: '#1E1B4B',
+              indigo: '#4F46E5',
+              gold: '#D97706',
+              amber: '#F59E0B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    .sheet-backdrop { transition: opacity 0.22s ease; }
+    .sheet-panel { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); transform: translateY(100%); }
+    .sheet-open .sheet-panel { transform: translateY(0%); }
+    .sheet-open .sheet-backdrop { opacity: 1; }
+    * { -webkit-tap-highlight-color: transparent; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .safe-top { padding-top: env(safe-area-inset-top, 0px); }
+  </style>
+</head>
+<body class="bg-zinc-200/80 dark:bg-black text-[#111827] dark:text-zinc-100 antialiased min-h-screen flex justify-center">
+
+  <!-- Hidden JSON Backup Import Input -->
+  <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+
+  <!-- Mobile App Shell (full-bleed on mobile, centered 480px on desktop) -->
+  <div class="relative w-full max-w-[480px] min-h-screen bg-[#FAFAFA] dark:bg-zinc-950 flex flex-col sm:shadow-2xl sm:border-x sm:border-[#EAEAEA] dark:sm:border-zinc-800 transition-colors duration-200">
+
+    <!-- ========================================== -->
+    <!-- SCREEN 1: 20-USER ROLE-BASED LOGIN         -->
+    <!-- ========================================== -->
+    <div id="loginScreen" class="flex-1 flex flex-col justify-between p-5 safe-top safe-bottom bg-gradient-to-b from-[#1E1B4B] via-[#1E1B4B] to-[#312E81] text-white">
+      <div class="pt-6 space-y-6">
+        <!-- Inline SVG School Emblem (Lotus / Sitar Inspired Minimalist Gold Icon) -->
+        <div class="text-center space-y-3">
+          <div class="w-20 h-20 rounded-3xl bg-[#1E1B4B] border-2 border-[#F59E0B]/80 shadow-xl shadow-black/30 flex items-center justify-center mx-auto">
+            <svg viewBox="0 0 64 64" class="w-14 h-14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="GSSS Bhainswara Emblem">
+              <!-- Radiant Halo -->
+              <circle cx="32" cy="24" r="14" stroke="#F59E0B" stroke-width="1.4" stroke-dasharray="2.5 2.5" opacity="0.75" />
+              <circle cx="32" cy="24" r="10" fill="#F59E0B" fill-opacity="0.14" stroke="#F59E0B" stroke-width="1.2" />
+              <!-- Minimalist Sitar / Veena Diagonal -->
+              <path d="M41 12L23 36" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="22.5" cy="36.5" r="5" fill="#D97706" stroke="#FDE68A" stroke-width="1.3" />
+              <circle cx="42.5" cy="11.5" r="2.2" fill="#FDE68A" />
+              <line x1="25" y1="33" x2="39" y2="15" stroke="#FEF3C7" stroke-width="0.9" opacity="0.9" />
+              <!-- Lotus Base Petals -->
+              <path d="M32 39C35 42 36 46 32 50C28 46 29 42 32 39Z" fill="#F59E0B" />
+              <path d="M32 49C27 48 21 46 18 42C22 41 27 43 32 49Z" fill="#D97706" />
+              <path d="M32 49C37 48 43 46 46 42C42 41 37 43 32 49Z" fill="#D97706" />
+              <path d="M22 48C17 48 13 46 11 43C15 43 19 45 22 48Z" fill="#F59E0B" opacity="0.85" />
+              <path d="M42 48C47 48 51 46 53 43C49 43 45 45 42 48Z" fill="#F59E0B" opacity="0.85" />
+              <!-- Bottom Decorative Arc -->
+              <path d="M12 53C22 57 42 57 52 53" stroke="#FDE68A" stroke-width="1.4" stroke-linecap="round" opacity="0.8" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold tracking-wide text-white">GSSS BHAINSWARA</h1>
+            <p class="text-xs text-amber-200/90 font-medium mt-0.5">Weekly Marks Tracker &bull; 20-User School Portal</p>
+          </div>
+        </div>
+
+        <!-- Login Card -->
+        <div class="bg-white dark:bg-zinc-900 text-[#111827] dark:text-zinc-100 rounded-3xl p-5 shadow-2xl space-y-4">
+          <div class="flex rounded-xl bg-zinc-100 dark:bg-zinc-800 p-1">
+            <button type="button" id="roleTabTeacher" onclick="selectLoginRole('teacher')" class="flex-1 py-2 text-xs font-semibold rounded-lg transition cursor-pointer bg-white dark:bg-zinc-900 text-[#1E1B4B] dark:text-white shadow-sm">
+              Teacher (19)
+            </button>
+            <button type="button" id="roleTabAdmin" onclick="selectLoginRole('admin')" class="flex-1 py-2 text-xs font-semibold rounded-lg transition cursor-pointer text-[#6B7280] dark:text-zinc-400">
+              Admin / Monitor
+            </button>
+          </div>
+
+          <form onsubmit="handleLogin(event)" class="space-y-3.5">
+            <div id="teacherSelectWrap">
+              <label class="block text-xs font-medium text-[#6B7280] dark:text-zinc-400 mb-1.5">Select Your Account</label>
+              <select
+                id="loginTeacherSelect"
+                class="w-full px-3.5 py-3 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-sm font-medium text-[#111827] dark:text-white focus:outline-none focus:border-[#4F46E5]"
+              ></select>
+            </div>
+
+            <div id="adminNoticeWrap" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/50 text-[11px] text-amber-900 dark:text-amber-200">
+              <strong>Admin / Monitor Mode</strong> — Full access to Classes 6–12, teacher PINs, bulk student import, week locks, activity logs &amp; JSON backups.
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-[#6B7280] dark:text-zinc-400 mb-1.5">Passcode / PIN</label>
+              <input
+                id="loginPinInput"
+                type="password"
+                inputmode="numeric"
+                maxlength="6"
+                placeholder="Enter PIN"
+                required
+                class="w-full px-3.5 py-3 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-center text-lg font-bold tracking-[0.35em] text-[#111827] dark:text-white focus:outline-none focus:border-[#4F46E5]"
+              />
+            </div>
+
+            <p id="loginError" class="hidden text-xs font-medium text-rose-500 text-center"></p>
+
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-[#4F46E5] hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold shadow-md shadow-indigo-500/20 transition cursor-pointer">
+              Sign In
+            </button>
+          </form>
+        </div>
+
+        <div class="text-center space-y-1 text-[11px] text-indigo-100/80">
+          <p>Default Admin PIN: <strong class="text-amber-300">1234</strong> &bull; Teacher PIN: <strong class="text-amber-300">1111</strong></p>
+          <p class="text-[10px] text-indigo-200/70">Admin can rename all 19 teachers &amp; change PINs inside the Monitor tab.</p>
+        </div>
+      </div>
+
+      <p class="text-center text-[10px] text-indigo-200/60 pt-4">
+        Data is saved locally on this device &bull; Export JSON backup anytime
+      </p>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 2: MAIN APPLICATION                 -->
+    <!-- ========================================== -->
+    <div id="appShell" class="hidden flex-1 flex flex-col">
+
+      <!-- Fixed Top App Bar -->
+      <header class="sticky top-0 z-30 bg-[#1E1B4B] text-white shadow-sm safe-top">
+        <div class="px-4 h-14 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <!-- Compact Gold Emblem -->
+            <div class="w-9 h-9 rounded-xl bg-white/10 border border-[#F59E0B]/70 flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="24" r="10" fill="#F59E0B" fill-opacity="0.18" stroke="#F59E0B" stroke-width="1.6" />
+                <path d="M41 12L23 36" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round" />
+                <circle cx="22.5" cy="36.5" r="5" fill="#D97706" stroke="#FDE68A" stroke-width="1.4" />
+                <path d="M32 39C35 42 36 46 32 50C28 46 29 42 32 39Z" fill="#F59E0B" />
+                <path d="M32 49C26 48 20 45 17 41C22 41 27 43 32 49Z" fill="#D97706" />
+                <path d="M32 49C38 48 44 45 47 41C42 41 37 43 32 49Z" fill="#D97706" />
+              </svg>
+            </div>
+            <div class="min-w-0 leading-tight">
+              <h1 class="text-[14px] font-bold tracking-tight text-white truncate">GSSS Bhainswara</h1>
+              <p id="roleBadge" class="text-[10px] font-semibold text-amber-300 truncate">Admin (Monitor)</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleTheme()" title="Toggle Theme" class="w-8 h-8 rounded-full flex items-center justify-center text-indigo-200 hover:bg-white/10 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+            </button>
+            <button onclick="logout()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white transition cursor-pointer">
+              Switch
+            </button>
+          </div>
+        </div>
+
+        <!-- Class Switcher Strip (Regular 6,7,8,9,11 + Dedicated Indigo BOARD 10,12) -->
+        <div class="px-4 pb-2 pt-0.5 flex items-center gap-2 overflow-x-auto no-scrollbar bg-white dark:bg-zinc-900 border-b border-[#EAEAEA] dark:border-zinc-800">
+          <div id="regularClassButtons" class="flex items-center gap-1.5 shrink-0 py-1.5"></div>
+          <div class="h-5 w-px bg-[#EAEAEA] dark:bg-zinc-800 shrink-0"></div>
+          <div class="flex items-center gap-1 px-2 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/80 dark:border-indigo-900/60 shrink-0">
+            <span class="px-1.5 py-0.5 rounded-full bg-[#4F46E5] text-white text-[9px] font-bold tracking-wider">BOARD</span>
+            <div id="boardClassButtons" class="flex items-center gap-1"></div>
+          </div>
+        </div>
+
+        <!-- Subject Pill Selector -->
+        <div class="px-4 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-[#FAFAFA] dark:bg-zinc-950 border-b border-[#EAEAEA] dark:border-zinc-800">
+          <div id="subjectButtons" class="flex items-center gap-1.5 shrink-0"></div>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content -->
+      <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
+
+        <!-- TAB 1: PROGRESS -->
+        <section id="tab-progress" class="space-y-4">
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 rounded-2xl p-3.5 text-center shadow-sm">
+              <p class="text-[10px] font-medium text-[#6B7280] dark:text-zinc-400">Class Avg</p>
+              <p id="metricClassAvg" class="text-lg font-bold tracking-tight text-[#111827] dark:text-white mt-1">—</p>
+            </div>
+            <div class="bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 rounded-2xl p-3.5 text-center shadow-sm">
+              <p class="text-[10px] font-medium text-[#6B7280] dark:text-zinc-400">Latest Week</p>
+              <p id="metricLatestAvg" class="text-lg font-bold tracking-tight text-[#4F46E5] dark:text-indigo-400 mt-1">—</p>
+            </div>
+            <div class="bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 rounded-2xl p-3.5 text-center shadow-sm">
+              <p class="text-[10px] font-medium text-[#6B7280] dark:text-zinc-400">Weeks Logged</p>
+              <p id="metricWeeks" class="text-lg font-bold tracking-tight text-[#D97706] dark:text-amber-400 mt-1">0</p>
+            </div>
+          </div>
+
+          <!-- Chart Card -->
+          <div class="bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 rounded-2xl p-4 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <h2 id="chartTitle" class="text-sm font-semibold text-[#111827] dark:text-white truncate">Progression</h2>
+                <p id="chartSubtitle" class="text-[11px] text-[#6B7280] dark:text-zinc-400 truncate">Average % across students</p>
+              </div>
+              <select
+                id="studentSelect"
+                onchange="renderProgressChart()"
+                class="max-w-[160px] px-2.5 py-1.5 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-[11px] font-medium text-[#111827] dark:text-zinc-100 focus:outline-none focus:border-[#4F46E5] truncate"
+              ></select>
+            </div>
+            <div class="relative w-full h-56">
+              <canvas id="progressChart"></canvas>
+              <div id="chartEmpty" class="hidden absolute inset-0 flex items-center justify-center text-xs text-[#6B7280] dark:text-zinc-400">
+                No weekly tests logged for this subject yet.
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Weeks -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] dark:text-zinc-400">Logged Weeks</h3>
+              <span class="text-[11px] text-[#9CA3AF]">Tap to enter marks</span>
+            </div>
+            <div id="recentWeeksList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: MARKS -->
+        <section id="tab-marks" class="hidden space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div id="weekPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1"></div>
+            <button
+              id="editActiveWeekBtn"
+              onclick="openEditWeekSheet(activeWeekId)"
+              title="Edit or lock week"
+              class="hidden w-9 h-9 rounded-xl bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 flex items-center justify-center text-[#6B7280] hover:text-[#111827] dark:hover:text-white shrink-0 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+            </button>
+          </div>
+
+          <div id="activeWeekMeta" class="hidden bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <p id="activeWeekLabel" class="text-xs font-semibold text-[#111827] dark:text-white truncate">—</p>
+                <span id="weekLockBadge" class="hidden px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-[9px] font-bold uppercase">Locked</span>
+              </div>
+              <p id="activeWeekDetails" class="text-[11px] text-[#6B7280] dark:text-zinc-400">Max marks: —</p>
+            </div>
+            <button
+              onclick="copyAllMarksSummary()"
+              class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-[#4F46E5] dark:text-indigo-300 text-[11px] font-semibold cursor-pointer shrink-0"
+            >
+              Copy All
+            </button>
+          </div>
+
+          <div id="marksCardList" class="space-y-2.5"></div>
+          <div id="marksEmpty" class="hidden py-14 text-center text-xs text-[#6B7280] dark:text-zinc-400">
+            Tap <strong>+</strong> to add a weekly test for this subject.
+          </div>
+        </section>
+
+        <!-- TAB 3: STUDENTS (Shared Per-Class Roster) -->
+        <section id="tab-students" class="hidden space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <div>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-[#6B7280] dark:text-zinc-400">
+                Class <span id="rosterClassLabel">10</span> Roster
+              </h2>
+              <p class="text-[10px] text-[#9CA3AF]">Shared across all subjects of this class</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                id="bulkImportBtn"
+                onclick="openBulkImportSheet()"
+                class="hidden px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-900/50 text-[#D97706] dark:text-amber-300 text-[11px] font-semibold cursor-pointer"
+              >
+                Bulk Paste
+              </button>
+              <span id="rosterCount" class="text-[11px] font-medium text-[#9CA3AF]">0</span>
+            </div>
+          </div>
+
+          <div id="teacherReadOnlyBanner" class="hidden px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 text-[11px] text-[#6B7280] dark:text-zinc-400">
+            Read-only roster. Contact Admin to add or edit students.
+          </div>
+
+          <div id="studentsCardList" class="space-y-2.5"></div>
+          <div id="studentsEmpty" class="hidden py-14 text-center text-xs text-[#6B7280] dark:text-zinc-400">
+            No students added for this class yet.
+          </div>
+        </section>
+
+        <!-- TAB 4: MONITOR (Admin Only) -->
+        <section id="tab-monitor" class="hidden space-y-4">
+          <div class="bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 rounded-2xl p-4 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-[#111827] dark:text-white">School Controls &amp; Backups</h2>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-[#D97706] dark:text-amber-300">Admin</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="exportCSV()" class="py-2.5 px-2 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-[11px] font-semibold text-[#111827] dark:text-zinc-200 cursor-pointer">
+                Export CSV
+              </button>
+              <button onclick="exportBackupJSON()" class="py-2.5 px-2 rounded-xl bg-[#4F46E5] text-white text-[11px] font-semibold cursor-pointer">
+                Backup JSON
+              </button>
+              <button onclick="document.getElementById('importFileInput').click()" class="py-2.5 px-2 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-[11px] font-semibold text-[#111827] dark:text-zinc-200 cursor-pointer">
+                Restore
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] dark:text-zinc-400 px-1">Class Overview (6–12)</h3>
+            <div id="monitorClassOverview" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] dark:text-zinc-400 px-1">Recent Activity Log</h3>
+            <div id="monitorActivityList" class="bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 rounded-2xl divide-y divide-[#EAEAEA] dark:divide-zinc-800 overflow-hidden"></div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] dark:text-zinc-400">19 Teacher Accounts</h3>
+              <button onclick="openAdminPinSheet()" class="text-[11px] font-semibold text-[#4F46E5] dark:text-indigo-400 cursor-pointer">Change Admin PIN</button>
+            </div>
+            <div id="monitorTeachersList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- Quiet Local Storage Reminder Footer -->
+        <p class="text-center text-[10px] text-[#9CA3AF] dark:text-zinc-500 pt-2">
+          Local data is saved on this device &bull; Backup as JSON anytime
+        </p>
+      </main>
+
+      <!-- Context-Aware Floating Action Button (+ FAB) -->
+      <button
+        id="fabBtn"
+        onclick="handleFabClick()"
+        aria-label="Add"
+        class="fixed bottom-[82px] right-5 sm:right-[calc(50%-220px)] z-30 w-14 h-14 rounded-2xl bg-[#4F46E5] hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-500/30 flex items-center justify-center transition cursor-pointer"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+      </button>
+
+      <!-- Fixed Bottom Navigation Bar -->
+      <nav class="fixed bottom-0 w-full max-w-[480px] z-30 bg-white/95 dark:bg-zinc-900/95 backdrop-blur border-t border-[#EAEAEA] dark:border-zinc-800 safe-bottom">
+        <div id="bottomNavGrid" class="grid grid-cols-4 h-16">
+          <button data-tab="progress" onclick="switchTab('progress')" class="nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+            </svg>
+            <span>Progress</span>
+          </button>
+          <button data-tab="marks" onclick="switchTab('marks')" class="nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            <span>Marks</span>
+          </button>
+          <button data-tab="students" onclick="switchTab('students')" class="nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Students</span>
+          </button>
+          <button id="navMonitorBtn" data-tab="monitor" onclick="switchTab('monitor')" class="nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            <span>Monitor</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: Add / Edit Student (Admin Only) -->
+  <div id="studentSheet" class="hidden fixed inset-0 z-50 flex items-end justify-center">
+    <div onclick="closeSheet('studentSheet')" class="sheet-backdrop opacity-0 fixed inset-0 bg-black/40"></div>
+    <div class="sheet-panel relative w-full max-w-[480px] bg-white dark:bg-zinc-900 rounded-t-3xl border-t border-[#EAEAEA] dark:border-zinc-800 p-5 safe-bottom">
+      <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="studentSheetTitle" class="text-base font-semibold text-[#111827] dark:text-white">Add Student</h3>
+        <button onclick="closeSheet('studentSheet')" class="text-[#6B7280] text-xl leading-none px-1 cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="submitStudentSheet(event)" class="space-y-4">
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#6B7280] dark:text-zinc-400 mb-1.5">Roll No.</label>
+            <input id="sheetStudentRoll" type="text" required class="w-full px-3.5 py-3 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-sm font-medium focus:outline-none focus:border-[#4F46E5]" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-[#6B7280] dark:text-zinc-400 mb-1.5">Student Name</label>
+            <input id="sheetStudentName" type="text" required placeholder="e.g. Aarav Sharma" class="w-full px-3.5 py-3 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-sm font-medium focus:outline-none focus:border-[#4F46E5]" />
+          </div>
+        </div>
+        <div id="sheetMobileWrap" class="hidden">
+          <label class="block text-xs font-medium text-[#6B7280] dark:text-zinc-400 mb-1.5">Parent Mobile (10-digit)</label>
+          <input id="sheetStudentMobile" type="tel" maxlength="10" placeholder="9876543210" class="w-full px-3.5 py-3 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-sm font-medium focus:outline-none focus:border-[#4F46E5]" />
+        </div>
+        <div class="flex items-center gap-2.5 pt-1">
+          <button id="deleteStudentBtn" type="button" onclick="deleteEditingStudent()" class="hidden px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-sm font-semibold cursor-pointer">Delete</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-[#4F46E5] text-white text-sm font-semibold cursor-pointer">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: Bulk Paste Students (Admin Only) -->
+  <div id="bulkImportSheet" class="hidden fixed inset-0 z-50 flex items-end justify-center">
+    <div onclick="closeSheet('bulkImportSheet')" class="sheet-backdrop opacity-0 fixed inset-0 bg-black/40"></div>
+    <div class="sheet-panel relative w-full max-w-[480px] bg-white dark:bg-zinc-900 rounded-t-3xl border-t border-[#EAEAEA] dark:border-zinc-800 p-5 safe-bottom">
+      <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-base font-semibold text-[#111827] dark:text-white">Bulk Paste — Class <span id="bulkClassLabel">10</span></h3>
+        <button onclick="closeSheet('bulkImportSheet')" class="text-[#6B7280] text-xl leading-none px-1 cursor-pointer">&times;</button>
+      </div>
+      <p class="text-[11px] text-[#6B7280] dark:text-zinc-400 mb-3">
+        One student per line (comma, tab, or space separated):<br/>
+        <strong>RollNo, Name, ParentMobile</strong> (mobile only for Class 10 &amp; 12).
+      </p>
+      <textarea
+        id="bulkPasteText"
+        rows="7"
+        placeholder="101, Aarav Sharma, 9876543210&#10;102 Ananya Patel 9829011223&#10;103	Rohan Verma	9414055667"
+        class="w-full px-3.5 py-3 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-xs font-mono leading-relaxed focus:outline-none focus:border-[#4F46E5]"
+      ></textarea>
+      <div class="flex items-center gap-2 mt-3">
+        <button type="button" onclick="submitBulkImport(false)" class="flex-1 py-3 rounded-xl bg-[#4F46E5] text-white text-xs font-semibold cursor-pointer">
+          Append Students
+        </button>
+        <button type="button" onclick="submitBulkImport(true)" class="px-4 py-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-[#111827] dark:text-zinc-200 text-xs font-semibold cursor-pointer">
+          Replace Class
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: Add / Edit Week -->
+  <div id="weekSheet" class="hidden fixed inset-0 z-50 flex items-end justify-center">
+    <div onclick="closeSheet('weekSheet')" class="sheet-backdrop opacity-0 fixed inset-0 bg-black/40"></div>
+    <div class="sheet-panel relative w-full max-w-[480px] bg-white dark:bg-zinc-900 rounded-t-3xl border-t border-[#EAEAEA] dark:border-zinc-800 p-5 safe-bottom">
+      <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="weekSheetTitle" class="text-base font-semibold text-[#111827] dark:text-white">Add Week</h3>
+        <button onclick="closeSheet('weekSheet')" class="text-[#6B7280] text-xl leading-none px-1 cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="submitWeekSheet(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#6B7280] dark:text-zinc-400 mb-1.5">Week Label</label>
+            <input id="sheetWeekLabel" type="text" required class="w-full px-3.5 py-3 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-sm font-medium focus:outline-none focus:border-[#4F46E5]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#6B7280] dark:text-zinc-400 mb-1.5">Max Marks</label>
+            <input id="sheetWeekMax" type="number" min="1" required class="w-full px-3.5 py-3 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-sm font-medium focus:outline-none focus:border-[#4F46E5]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#6B7280] dark:text-zinc-400 mb-1.5">Date</label>
+          <input id="sheetWeekDate" type="date" class="w-full px-3.5 py-3 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-sm font-medium focus:outline-none focus:border-[#4F46E5]" />
+        </div>
+        <div id="weekLockWrap" class="hidden flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700">
+          <span class="text-xs font-medium text-[#111827] dark:text-zinc-200">Lock week (prevent teacher edits)</span>
+          <input id="sheetWeekLocked" type="checkbox" class="w-4 h-4 accent-[#4F46E5]" />
+        </div>
+        <div class="flex items-center gap-2.5 pt-1">
+          <button id="deleteWeekBtn" type="button" onclick="deleteEditingWeek()" class="hidden px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-sm font-semibold cursor-pointer">Delete</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-[#4F46E5] text-white text-sm font-semibold cursor-pointer">Save Week</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: Parent Messaging (Class 10 & 12) -->
+  <div id="notifySheet" class="hidden fixed inset-0 z-50 flex items-end justify-center">
+    <div onclick="closeSheet('notifySheet')" class="sheet-backdrop opacity-0 fixed inset-0 bg-black/40"></div>
+    <div class="sheet-panel relative w-full max-w-[480px] bg-white dark:bg-zinc-900 rounded-t-3xl border-t border-[#EAEAEA] dark:border-zinc-800 p-5 safe-bottom">
+      <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-3">
+        <div class="min-w-0">
+          <h3 class="text-base font-semibold text-[#111827] dark:text-white">Send Marks to Parent</h3>
+          <p id="notifyMeta" class="text-[11px] text-[#6B7280] dark:text-zinc-400 truncate mt-0.5"></p>
+        </div>
+        <button onclick="closeSheet('notifySheet')" class="text-[#6B7280] text-xl leading-none px-1 cursor-pointer">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#6B7280] dark:text-zinc-400 mb-1">Week</label>
+            <select id="notifyWeekSelect" onchange="refreshNotifyMessage()" class="w-full px-3 py-2.5 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-xs font-medium"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#6B7280] dark:text-zinc-400 mb-1">Parent Mobile</label>
+            <input id="notifyMobileInput" type="tel" maxlength="10" placeholder="9876543210" class="w-full px-3 py-2.5 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-xs font-medium" />
+          </div>
+        </div>
+        <textarea id="notifyMessageText" rows="4" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-xs leading-relaxed"></textarea>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="sendParentSMS()" class="py-3 rounded-xl bg-[#4F46E5] text-white text-sm font-semibold cursor-pointer">Send SMS</button>
+          <button onclick="sendParentWhatsApp()" class="py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold cursor-pointer">WhatsApp</button>
+        </div>
+        <button onclick="copyNotifyMessage()" class="w-full py-2.5 rounded-xl border border-[#EAEAEA] dark:border-zinc-700 text-xs font-semibold text-[#111827] dark:text-zinc-200 cursor-pointer">Copy Message</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: Edit Teacher Account (Admin Only) -->
+  <div id="teacherEditSheet" class="hidden fixed inset-0 z-50 flex items-end justify-center">
+    <div onclick="closeSheet('teacherEditSheet')" class="sheet-backdrop opacity-0 fixed inset-0 bg-black/40"></div>
+    <div class="sheet-panel relative w-full max-w-[480px] bg-white dark:bg-zinc-900 rounded-t-3xl border-t border-[#EAEAEA] dark:border-zinc-800 p-5 safe-bottom">
+      <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-semibold text-[#111827] dark:text-white">Edit Teacher Account</h3>
+        <button onclick="closeSheet('teacherEditSheet')" class="text-[#6B7280] text-xl leading-none px-1 cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="submitTeacherEdit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-[#6B7280] dark:text-zinc-400 mb-1">Teacher Name</label>
+          <input id="editTeacherName" type="text" required class="w-full px-3.5 py-3 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-sm font-medium" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#6B7280] dark:text-zinc-400 mb-1">Login PIN</label>
+            <input id="editTeacherPin" type="text" maxlength="6" required class="w-full px-3.5 py-3 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-sm font-bold tracking-widest" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#6B7280] dark:text-zinc-400 mb-1">Assigned Note</label>
+            <input id="editTeacherNote" type="text" placeholder="e.g. Class 10 English" class="w-full px-3.5 py-3 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-sm" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#4F46E5] text-white text-sm font-semibold cursor-pointer">Save Teacher</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: Change Admin PIN -->
+  <div id="adminPinSheet" class="hidden fixed inset-0 z-50 flex items-end justify-center">
+    <div onclick="closeSheet('adminPinSheet')" class="sheet-backdrop opacity-0 fixed inset-0 bg-black/40"></div>
+    <div class="sheet-panel relative w-full max-w-[480px] bg-white dark:bg-zinc-900 rounded-t-3xl border-t border-[#EAEAEA] dark:border-zinc-800 p-5 safe-bottom">
+      <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
+      <h3 class="text-base font-semibold text-[#111827] dark:text-white mb-3">Change Admin PIN</h3>
+      <form onsubmit="submitAdminPin(event)" class="space-y-3">
+        <input id="newAdminPinInput" type="text" maxlength="6" required placeholder="New PIN (e.g. 4321)" class="w-full px-3.5 py-3 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-center text-lg font-bold tracking-[0.25em]" />
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#4F46E5] text-white text-sm font-semibold cursor-pointer">Update PIN</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quiet Toast -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-[#1E1B4B] dark:bg-white text-white dark:text-[#111827] text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    const STORAGE_KEY = 'gsss_bhainswara_pwa_v2';
+    const REGULAR_CLASSES = ['6', '7', '8', '9', '11'];
+    const BOARD_CLASSES = ['10', '12'];
+    const ALL_CLASSES = ['6', '7', '8', '9', '10', '11', '12'];
+
+    const SUBJECTS_6_10 = ['ENGLISH', 'HINDI', 'SCIENCE', 'MATH', 'SANSKRIT', 'SOCIAL SCIENCE'];
+    const SUBJECTS_11_12 = ['HINDI', 'HINDI LITERATURE', 'HISTORY', 'POL SCIENCE', 'ENGLISH'];
+
+    let store = null;
+    let currentUser = null; // { role: 'admin' | 'teacher', id, name }
+    let loginRole = 'teacher';
+    let activeClass = '10';
+    let activeSubject = 'ENGLISH';
+    let activeTab = 'progress';
+    let activeWeekId = null;
+    let chartInstance = null;
+    let editingStudentId = null;
+    let editingWeekId = null;
+    let editingTeacherId = null;
+    let notifyStudentId = null;
+
+    function getSubjectsForClass(cls) {
+      return (String(cls) === '11' || String(cls) === '12') ? SUBJECTS_11_12 : SUBJECTS_6_10;
+    }
+
+    function isBoardClass(cls = activeClass) {
+      return BOARD_CLASSES.includes(String(cls));
+    }
+
+    function createDefaultTeachers() {
+      const list = [];
+      for (let i = 1; i <= 19; i++) {
+        list.push({ id: 't' + i, name: 'Teacher ' + i, pin: '1111', note: 'All Classes' });
+      }
+      return list;
+    }
+
+    function createInitialState() {
+      const classes = {};
+      ALL_CLASSES.forEach(cls => {
+        const subjects = {};
+        getSubjectsForClass(cls).forEach(sub => {
+          subjects[sub] = { weeks: [] };
+        });
+        classes[cls] = { students: [], subjects };
+      });
+
+      // Sample starter data for Class 10 so graphs & lists work immediately
+      classes['10'].students = [
+        { id: 's1', rollNumber: '101', name: 'Aarav Sharma', parentMobile: '9876543210' },
+        { id: 's2', rollNumber: '102', name: 'Ananya Patel', parentMobile: '9829011223' },
+        { id: 's3', rollNumber: '103', name: 'Rohan Verma', parentMobile: '9414055667' }
+      ];
+      classes['10'].subjects['ENGLISH'].weeks = [
+        { id: 'w1', label: 'Week 1', date: '2026-12-05', maxMarks: 25, locked: false, marks: { s1: 19, s2: 23, s3: 15 } },
+        { id: 'w2', label: 'Week 2', date: '2026-12-12', maxMarks: 25, locked: false, marks: { s1: 21, s2: 24, s3: 'AB' } }
+      ];
+
+      return {
+        theme: 'light',
+        adminPin: '1234',
+        teachers: createDefaultTeachers(),
+        activityLogs: [
+          { ts: new Date().toISOString(), actor: 'Admin', detail: 'Initialized GSSS Bhainswara portal (20 users)' }
+        ],
+        classes
+      };
+    }
+
+    function ensureStoreIntegrity() {
+      if (!store || typeof store !== 'object') store = createInitialState();
+      if (!store.adminPin) store.adminPin = '1234';
+      if (!Array.isArray(store.teachers) || !store.teachers.length) store.teachers = createDefaultTeachers();
+      if (!Array.isArray(store.activityLogs)) store.activityLogs = [];
+      if (!store.classes) store.classes = {};
+      ALL_CLASSES.forEach(cls => {
+        if (!store.classes[cls]) store.classes[cls] = { students: [], subjects: {} };
+        if (!Array.isArray(store.classes[cls].students)) store.classes[cls].students = [];
+        if (!store.classes[cls].subjects) store.classes[cls].subjects = {};
+        getSubjectsForClass(cls).forEach(sub => {
+          if (!store.classes[cls].subjects[sub]) store.classes[cls].subjects[sub] = { weeks: [] };
+        });
+      });
+      if (!getSubjectsForClass(activeClass).includes(activeSubject)) {
+        activeSubject = getSubjectsForClass(activeClass)[0];
+      }
+      document.documentElement.classList.toggle('dark', store.theme === 'dark');
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        store = raw ? JSON.parse(raw) : createInitialState();
+      } catch {
+        store = createInitialState();
+      }
+      ensureStoreIntegrity();
+    }
+
+    function persistStore(logMessage) {
+      if (logMessage) {
+        store.activityLogs.unshift({
+          ts: new Date().toISOString(),
+          actor: currentUser ? currentUser.name : 'System',
+          detail: logMessage
+        });
+        if (store.activityLogs.length > 80) store.activityLogs = store.activityLogs.slice(0, 80);
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch {
+        showToast('Storage full — export a JSON backup');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2200);
+    }
+
+    function cleanMobile(v) { return String(v || '').replace(/\D/g, '').slice(0, 10); }
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // Login & Role Switcher
+    function populateTeacherDropdown() {
+      const sel = document.getElementById('loginTeacherSelect');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = store.teachers.map(t =>
+        `<option value="${t.id}">${escapeHtml(t.name)}${t.note ? ' — ' + escapeHtml(t.note) : ''}</option>`
+      ).join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function selectLoginRole(role) {
+      loginRole = role;
+      const isT = role === 'teacher';
+      document.getElementById('roleTabTeacher').className = `flex-1 py-2 text-xs font-semibold rounded-lg transition cursor-pointer ${isT ? 'bg-white dark:bg-zinc-900 text-[#1E1B4B] dark:text-white shadow-sm' : 'text-[#6B7280] dark:text-zinc-400'}`;
+      document.getElementById('roleTabAdmin').className = `flex-1 py-2 text-xs font-semibold rounded-lg transition cursor-pointer ${!isT ? 'bg-white dark:bg-zinc-900 text-[#1E1B4B] dark:text-white shadow-sm' : 'text-[#6B7280] dark:text-zinc-400'}`;
+      document.getElementById('teacherSelectWrap').classList.toggle('hidden', !isT);
+      document.getElementById('adminNoticeWrap').classList.toggle('hidden', isT);
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('loginPinInput').value = '';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('loginPinInput').value.trim();
+      const err = document.getElementById('loginError');
+
+      if (loginRole === 'admin') {
+        if (pin !== String(store.adminPin)) {
+          err.textContent = 'Incorrect Admin PIN. (Default: 1234)';
+          err.classList.remove('hidden');
+          return;
+        }
+        currentUser = { role: 'admin', id: 'admin', name: 'Admin (Monitor)' };
+      } else {
+        const tid = document.getElementById('loginTeacherSelect').value;
+        const teacher = store.teachers.find(t => t.id === tid);
+        if (!teacher || pin !== String(teacher.pin)) {
+          err.textContent = 'Incorrect Teacher PIN. (Default: 1111)';
+          err.classList.remove('hidden');
+          return;
+        }
+        currentUser = { role: 'teacher', id: teacher.id, name: teacher.name };
+      }
+
+      err.classList.add('hidden');
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('roleBadge').textContent = currentUser.name;
+
+      const isAdmin = currentUser.role === 'admin';
+      document.getElementById('navMonitorBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('bottomNavGrid').className = isAdmin ? 'grid grid-cols-4 h-16' : 'grid grid-cols-3 h-16';
+
+      renderClassSwitcher();
+      renderSubjectSwitcher();
+      switchTab('progress');
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginPinInput').value = '';
+    }
+
+    function toggleTheme() {
+      store.theme = store.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', store.theme === 'dark');
+      persistStore();
+      if (activeTab === 'progress') renderProgressChart();
+    }
+
+    // Data Helpers
+    function getClassObj() { return store.classes[activeClass]; }
+    function getSubjectObj() {
+      const c = getClassObj();
+      if (!c.subjects[activeSubject]) c.subjects[activeSubject] = { weeks: [] };
+      return c.subjects[activeSubject];
+    }
+    function getSortedStudents() {
+      return [...getClassObj().students].sort((a, b) =>
+        String(a.rollNumber || '').localeCompare(String(b.rollNumber || ''), undefined, { numeric: true, sensitivity: 'base' })
+      );
+    }
+    function syncActiveWeek() {
+      const weeks = getSubjectObj().weeks;
+      if (!weeks.length) { activeWeekId = null; return; }
+      if (!weeks.some(w => w.id === activeWeekId)) activeWeekId = weeks[weeks.length - 1].id;
+    }
+
+    function renderClassSwitcher() {
+      document.getElementById('regularClassButtons').innerHTML = REGULAR_CLASSES.map(cls => `
+        <button onclick="switchClass('${cls}')" class="px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer whitespace-nowrap ${
+          activeClass === cls ? 'bg-[#1E1B4B] text-white dark:bg-white dark:text-[#111827]' : 'bg-zinc-100 dark:bg-zinc-800 text-[#6B7280] dark:text-zinc-400'
+        }">Class ${cls}</button>
+      `).join('');
+
+      document.getElementById('boardClassButtons').innerHTML = BOARD_CLASSES.map(cls => `
+        <button onclick="switchClass('${cls}')" class="px-2.5 py-0.5 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+          activeClass === cls ? 'bg-[#4F46E5] text-white' : 'text-indigo-700 dark:text-indigo-300'
+        }">Class ${cls}</button>
+      `).join('');
+    }
+
+    function renderSubjectSwitcher() {
+      const subs = getSubjectsForClass(activeClass);
+      if (!subs.includes(activeSubject)) activeSubject = subs[0];
+      document.getElementById('subjectButtons').innerHTML = subs.map(sub => `
+        <button onclick="switchSubject('${sub}')" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold transition cursor-pointer whitespace-nowrap ${
+          activeSubject === sub ? 'bg-[#4F46E5] text-white shadow-sm' : 'bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 text-[#6B7280] dark:text-zinc-400'
+        }">${escapeHtml(sub)}</button>
+      `).join('');
+    }
+
+    function switchClass(cls) {
+      activeClass = String(cls);
+      activeSubject = getSubjectsForClass(activeClass)[0];
+      activeWeekId = null;
+      syncActiveWeek();
+      renderClassSwitcher();
+      renderSubjectSwitcher();
+      renderAll();
+    }
+
+    function switchSubject(sub) {
+      activeSubject = sub;
+      activeWeekId = null;
+      syncActiveWeek();
+      renderSubjectSwitcher();
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      if (tab === 'monitor' && currentUser?.role !== 'admin') return;
+      activeTab = tab;
+      ['progress', 'marks', 'students', 'monitor'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        const isHidden = btn.classList.contains('hidden');
+        btn.className = `nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition cursor-pointer ${isHidden ? 'hidden ' : ''}${
+          isActive ? 'text-[#4F46E5] dark:text-indigo-400' : 'text-[#6B7280] dark:text-zinc-500'
+        }`;
+      });
+      const hideFab = tab === 'monitor' || (tab === 'students' && currentUser?.role !== 'admin');
+      document.getElementById('fabBtn').classList.toggle('hidden', hideFab);
+      renderAll();
+    }
+
+    function handleFabClick() {
+      if (activeTab === 'students') {
+        if (currentUser?.role !== 'admin') return;
+        openAddStudentSheet();
+      } else {
+        openAddWeekSheet();
+      }
+    }
+
+    function openSheet(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      requestAnimationFrame(() => el.classList.add('sheet-open'));
+    }
+    function closeSheet(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('sheet-open');
+      setTimeout(() => el.classList.add('hidden'), 240);
+    }
+
+    function getWeekAvg(week) {
+      const students = getClassObj().students;
+      const vals = [];
+      students.forEach(s => {
+        const v = week.marks?.[s.id];
+        if (typeof v === 'number' && !isNaN(v) && week.maxMarks > 0) vals.push((v / week.maxMarks) * 100);
+      });
+      return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+    }
+
+    function getStudentStats(studentId) {
+      const weeks = getSubjectObj().weeks;
+      const pcts = [];
+      let latest = null;
+      weeks.forEach(w => {
+        const v = w.marks?.[studentId];
+        if (typeof v === 'number' && w.maxMarks > 0) {
+          pcts.push((v / w.maxMarks) * 100);
+          latest = `${v}/${w.maxMarks}`;
+        }
+      });
+      if (!pcts.length) return { avg: null, latest: null };
+      return { avg: pcts.reduce((a, b) => a + b, 0) / pcts.length, latest };
+    }
+
+    // TAB 1: PROGRESS
+    function renderProgress() {
+      const weeks = getSubjectObj().weeks;
+      const avgs = weeks.map(getWeekAvg).filter(v => v !== null);
+      const overall = avgs.length ? avgs.reduce((a, b) => a + b, 0) / avgs.length : null;
+      const latest = weeks.length ? getWeekAvg(weeks[weeks.length - 1]) : null;
+
+      document.getElementById('metricClassAvg').textContent = overall !== null ? overall.toFixed(1) + '%' : '—';
+      document.getElementById('metricLatestAvg').textContent = latest !== null ? latest.toFixed(1) + '%' : '—';
+      document.getElementById('metricWeeks').textContent = weeks.length;
+      document.getElementById('chartTitle').textContent = `Class ${activeClass} • ${activeSubject}`;
+
+      const sel = document.getElementById('studentSelect');
+      const prev = sel.value || 'class';
+      sel.innerHTML = `<option value="class">Class Average</option>` +
+        getSortedStudents().map(s => `<option value="${s.id}">${escapeHtml(s.rollNumber)} — ${escapeHtml(s.name)}</option>`).join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+
+      renderProgressChart();
+
+      const list = document.getElementById('recentWeeksList');
+      if (!weeks.length) {
+        list.innerHTML = `<div class="bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 rounded-2xl p-4 text-center text-xs text-[#6B7280]">No weeks logged for ${escapeHtml(activeSubject)}.</div>`;
+        return;
+      }
+      list.innerHTML = [...weeks].reverse().map(w => {
+        const avg = getWeekAvg(w);
+        return `
+          <button onclick="openWeek('${w.id}')" class="w-full bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 rounded-2xl px-4 py-3 flex items-center justify-between text-left cursor-pointer shadow-sm">
+            <div>
+              <p class="text-sm font-semibold text-[#111827] dark:text-white">${escapeHtml(w.label)} ${w.locked ? '🔒' : ''}</p>
+              <p class="text-[11px] text-[#6B7280] dark:text-zinc-400">${w.date || 'No date'} • Max ${w.maxMarks}</p>
+            </div>
+            <p class="text-sm font-bold text-[#4F46E5] dark:text-indigo-400">${avg !== null ? avg.toFixed(1) + '%' : '—'}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openWeek(id) { activeWeekId = id; switchTab('marks'); }
+
+    function renderProgressChart() {
+      const weeks = getSubjectObj().weeks;
+      const empty = document.getElementById('chartEmpty');
+      if (!weeks.length) {
+        empty.classList.remove('hidden');
+        if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+        return;
+      }
+      empty.classList.add('hidden');
+      const selected = document.getElementById('studentSelect').value;
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
+      const tickColor = isDark ? '#71717A' : '#9CA3AF';
+      const labels = weeks.map(w => w.label);
+      const classData = weeks.map(w => { const a = getWeekAvg(w); return a !== null ? Number(a.toFixed(1)) : null; });
+
+      const datasets = [];
+      if (selected === 'class') {
+        document.getElementById('chartSubtitle').textContent = 'Average percentage across all students';
+        datasets.push({
+          label: 'Class Avg', data: classData, borderColor: '#4F46E5', backgroundColor: 'rgba(79,70,229,0.08)',
+          borderWidth: 2.2, tension: 0.35, fill: true, pointRadius: 3.5, pointBackgroundColor: '#4F46E5', spanGaps: true
+        });
+      } else {
+        const st = getClassObj().students.find(s => s.id === selected);
+        document.getElementById('chartSubtitle').textContent = st ? `${st.name} vs Class Avg` : '';
+        datasets.push({
+          label: st ? st.name : 'Student',
+          data: weeks.map(w => {
+            const v = w.marks?.[selected];
+            return (typeof v === 'number' && w.maxMarks > 0) ? Number(((v / w.maxMarks) * 100).toFixed(1)) : null;
+          }),
+          borderColor: '#D97706', backgroundColor: 'rgba(217,119,6,0.08)', borderWidth: 2.4, tension: 0.35, fill: true, pointRadius: 4, spanGaps: true
+        });
+        datasets.push({
+          label: 'Class Avg', data: classData, borderColor: isDark ? '#52525B' : '#CBD5E1',
+          borderDash: [4, 4], borderWidth: 1.5, tension: 0.35, fill: false, pointRadius: 0, spanGaps: true
+        });
+      }
+
+      const ctx = document.getElementById('progressChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: selected !== 'class', position: 'bottom', labels: { color: tickColor, boxWidth: 8, font: { size: 10 } } } },
+          scales: {
+            y: { min: 0, max: 100, border: { display: false }, grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10 }, stepSize: 25, callback: v => v + '%' } },
+            x: { border: { display: false }, grid: { display: false }, ticks: { color: tickColor, font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    // TAB 2: MARKS
+    function renderMarks() {
+      syncActiveWeek();
+      const weeks = getSubjectObj().weeks;
+      const pills = document.getElementById('weekPills');
+      const cardList = document.getElementById('marksCardList');
+      const empty = document.getElementById('marksEmpty');
+      const meta = document.getElementById('activeWeekMeta');
+      const editBtn = document.getElementById('editActiveWeekBtn');
+
+      if (!weeks.length) {
+        pills.innerHTML = ''; cardList.innerHTML = '';
+        meta.classList.add('hidden'); editBtn.classList.add('hidden'); empty.classList.remove('hidden');
+        return;
+      }
+      meta.classList.remove('hidden');
+      editBtn.classList.toggle('hidden', currentUser?.role !== 'admin');
+      empty.classList.add('hidden');
+
+      pills.innerHTML = weeks.map(w => `
+        <button onclick="selectWeek('${w.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition shrink-0 cursor-pointer ${
+          w.id === activeWeekId ? 'bg-[#4F46E5] text-white' : 'bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 text-[#6B7280] dark:text-zinc-400'
+        }">${escapeHtml(w.label)}${w.locked ? ' 🔒' : ''}</button>
+      `).join('');
+
+      const week = weeks.find(w => w.id === activeWeekId);
+      const isLockedForUser = week.locked && currentUser?.role !== 'admin';
+      const avg = getWeekAvg(week);
+      document.getElementById('activeWeekLabel').textContent = `${week.label}${week.date ? ' • ' + week.date : ''}`;
+      document.getElementById('weekLockBadge').classList.toggle('hidden', !week.locked);
+      document.getElementById('activeWeekDetails').textContent = `Max marks: ${week.maxMarks} • Avg: ${avg !== null ? avg.toFixed(1) + '%' : '—'}`;
+
+      const board = isBoardClass();
+      const sorted = getSortedStudents();
+      if (!sorted.length) {
+        cardList.innerHTML = `<div class="py-10 text-center text-xs text-[#6B7280]">No students in Class ${activeClass} yet. Ask Admin to add or bulk paste.</div>`;
+        return;
+      }
+
+      cardList.innerHTML = sorted.map(s => {
+        const val = week.marks?.[s.id];
+        const isAb = val === 'AB';
+        const pct = (typeof val === 'number' && week.maxMarks > 0) ? Math.round((val / week.maxMarks) * 100) + '%' : (isAb ? 'AB' : '—');
+        const mob = cleanMobile(s.parentMobile);
+
+        return `
+          <div class="bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-sm">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[10px] font-semibold text-[#6B7280] dark:text-zinc-400 shrink-0">${escapeHtml(s.rollNumber)}</span>
+                <p class="text-sm font-semibold text-[#111827] dark:text-white truncate">${escapeHtml(s.name)}</p>
+              </div>
+              <div class="flex items-center gap-2.5 mt-1">
+                <span class="text-[11px] font-semibold ${isAb ? 'text-rose-500' : 'text-[#4F46E5] dark:text-indigo-400'}">${pct}</span>
+                ${board ? `
+                  <button onclick="openNotifySheet('${s.id}')" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">
+                    ${mob ? 'Send to Parent' : 'Send (No Mobile)'}
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <input
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="${week.maxMarks}"
+                ${isLockedForUser ? 'disabled' : ''}
+                value="${typeof val === 'number' ? val : ''}"
+                placeholder="—"
+                onchange="updateCardMark('${week.id}', '${s.id}', this.value)"
+                class="w-16 h-11 rounded-xl bg-[#FAFAFA] dark:bg-zinc-800 border border-[#EAEAEA] dark:border-zinc-700 text-center text-base font-bold text-[#111827] dark:text-white focus:outline-none focus:border-[#4F46E5] disabled:opacity-50 ${isAb ? 'opacity-40' : ''}"
+              />
+              <button
+                type="button"
+                ${isLockedForUser ? 'disabled' : ''}
+                onclick="toggleCardAbsent('${week.id}', '${s.id}')"
+                class="h-11 px-2.5 rounded-xl text-xs font-bold border transition cursor-pointer disabled:opacity-50 ${
+                  isAb ? 'bg-rose-500 border-rose-500 text-white' : 'bg-[#FAFAFA] dark:bg-zinc-800 border-[#EAEAEA] dark:border-zinc-700 text-[#6B7280] dark:text-zinc-400'
+                }"
+              >AB</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectWeek(id) { activeWeekId = id; renderMarks(); }
+
+    function updateCardMark(weekId, studentId, raw) {
+      const week = getSubjectObj().weeks.find(w => w.id === weekId);
+      if (!week || (week.locked && currentUser?.role !== 'admin')) return;
+      if (!week.marks) week.marks = {};
+      if (raw === '') delete week.marks[studentId];
+      else {
+        const num = Math.min(week.maxMarks, Math.max(0, Number(raw)));
+        if (!isNaN(num)) week.marks[studentId] = num;
+      }
+      const s = getClassObj().students.find(x => x.id === studentId);
+      const valText = week.marks[studentId] === undefined ? 'cleared' : `${week.marks[studentId]}/${week.maxMarks}`;
+      persistStore(`Updated ${s ? s.name : 'student'} — Class ${activeClass} ${activeSubject} (${week.label}: ${valText})`);
+      renderMarks();
+    }
+
+    function toggleCardAbsent(weekId, studentId) {
+      const week = getSubjectObj().weeks.find(w => w.id === weekId);
+      if (!week || (week.locked && currentUser?.role !== 'admin')) return;
+      if (!week.marks) week.marks = {};
+      if (week.marks[studentId] === 'AB') delete week.marks[studentId];
+      else week.marks[studentId] = 'AB';
+      const s = getClassObj().students.find(x => x.id === studentId);
+      persistStore(`Marked ${s ? s.name : 'student'} ${week.marks[studentId] === 'AB' ? 'AB' : 'present'} — Class ${activeClass} ${activeSubject} (${week.label})`);
+      renderMarks();
+    }
+
+    function copyAllMarksSummary() {
+      const week = getSubjectObj().weeks.find(w => w.id === activeWeekId);
+      if (!week) return;
+      const lines = [`GSSS Bhainswara — Class ${activeClass} (${activeSubject})`, `${week.label} (Max ${week.maxMarks})`];
+      getSortedStudents().forEach(s => {
+        const v = week.marks?.[s.id];
+        lines.push(`${s.rollNumber}. ${s.name}: ${v === 'AB' ? 'AB' : (v ?? '—')}`);
+      });
+      copyTextFallback(lines.join('\n'));
+      showToast('Marks summary copied');
+    }
+
+    // TAB 3: STUDENTS
+    function renderStudents() {
+      const isAdmin = currentUser?.role === 'admin';
+      const board = isBoardClass();
+      const sorted = getSortedStudents();
+      document.getElementById('rosterClassLabel').textContent = activeClass;
+      document.getElementById('rosterCount').textContent = `${sorted.length} students`;
+      document.getElementById('bulkImportBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('teacherReadOnlyBanner').classList.toggle('hidden', isAdmin);
+
+      const list = document.getElementById('studentsCardList');
+      const empty = document.getElementById('studentsEmpty');
+      if (!sorted.length) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+
+      list.innerHTML = sorted.map(s => {
+        const st = getStudentStats(s.id);
+        const mob = cleanMobile(s.parentMobile);
+        return `
+          <div ${isAdmin ? `onclick="openEditStudentSheet('${s.id}')"` : ''} class="bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-sm ${isAdmin ? 'cursor-pointer' : ''}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-xs font-bold text-[#1E1B4B] dark:text-zinc-300 shrink-0">${escapeHtml(s.rollNumber)}</div>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-[#111827] dark:text-white truncate">${escapeHtml(s.name)}</p>
+                <p class="text-[11px] text-[#6B7280] dark:text-zinc-400 truncate">${board ? (mob ? '+91 ' + escapeHtml(mob) : 'No parent mobile') : `Latest: ${st.latest || '—'}`}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-bold text-[#111827] dark:text-white">${st.avg !== null ? st.avg.toFixed(0) + '%' : '—'}</span>
+              ${board ? `
+                <button onclick="event.stopPropagation(); openNotifySheet('${s.id}')" class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center cursor-pointer" title="Message parent">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // TAB 4: MONITOR (Admin Only)
+    function renderMonitor() {
+      if (currentUser?.role !== 'admin') return;
+      document.getElementById('monitorClassOverview').innerHTML = ALL_CLASSES.map(cls => {
+        const c = store.classes[cls];
+        const totalWeeks = getSubjectsForClass(cls).reduce((sum, sub) => sum + (c.subjects[sub]?.weeks?.length || 0), 0);
+        return `
+          <div onclick="switchClass('${cls}'); switchTab('progress');" class="bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 rounded-2xl p-3.5 cursor-pointer shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#111827] dark:text-white">Class ${cls}</span>
+              ${isBoardClass(cls) ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#4F46E5] text-white">BOARD</span>' : ''}
+            </div>
+            <p class="text-[11px] text-[#6B7280] dark:text-zinc-400 mt-1">${c.students.length} students &bull; ${totalWeeks} tests</p>
+          </div>
+        `;
+      }).join('');
+
+      const actList = document.getElementById('monitorActivityList');
+      const logs = store.activityLogs.slice(0, 15);
+      actList.innerHTML = logs.length
+        ? logs.map(l => `
+          <div class="px-4 py-2.5 flex items-start justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <span class="font-semibold text-[#4F46E5] dark:text-indigo-400">${escapeHtml(l.actor)}</span>
+              <span class="text-[#111827] dark:text-zinc-200"> ${escapeHtml(l.detail)}</span>
+            </div>
+            <span class="text-[10px] text-[#9CA3AF] shrink-0">${new Date(l.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+          </div>
+        `).join('')
+        : `<div class="p-4 text-center text-xs text-[#6B7280]">No activity yet.</div>`;
+
+      document.getElementById('monitorTeachersList').innerHTML = store.teachers.map(t => `
+        <div class="bg-white dark:bg-zinc-900 border border-[#EAEAEA] dark:border-zinc-800 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-[#111827] dark:text-white truncate">${escapeHtml(t.name)}</p>
+            <p class="text-[11px] text-[#6B7280] dark:text-zinc-400">PIN: ${escapeHtml(t.pin)} &bull; ${escapeHtml(t.note || 'All Classes')}</p>
+          </div>
+          <button onclick="openEditTeacherSheet('${t.id}')" class="px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold text-[#111827] dark:text-zinc-200 cursor-pointer shrink-0">Edit</button>
+        </div>
+      `).join('');
+    }
+
+    // Student Add / Edit Sheets
+    function openAddStudentSheet() {
+      editingStudentId = null;
+      document.getElementById('studentSheetTitle').textContent = `Add Student — Class ${activeClass}`;
+      document.getElementById('sheetStudentRoll').value = `${activeClass}${String(getClassObj().students.length + 1).padStart(2, '0')}`;
+      document.getElementById('sheetStudentName').value = '';
+      document.getElementById('sheetStudentMobile').value = '';
+      document.getElementById('sheetMobileWrap').classList.toggle('hidden', !isBoardClass());
+      document.getElementById('deleteStudentBtn').classList.add('hidden');
+      openSheet('studentSheet');
+    }
+
+    function openEditStudentSheet(id) {
+      if (currentUser?.role !== 'admin') return;
+      const s = getClassObj().students.find(x => x.id === id);
+      if (!s) return;
+      editingStudentId = id;
+      document.getElementById('studentSheetTitle').textContent = 'Edit Student';
+      document.getElementById('sheetStudentRoll').value = s.rollNumber;
+      document.getElementById('sheetStudentName').value = s.name;
+      document.getElementById('sheetStudentMobile').value = cleanMobile(s.parentMobile);
+      document.getElementById('sheetMobileWrap').classList.toggle('hidden', !isBoardClass());
+      document.getElementById('deleteStudentBtn').classList.remove('hidden');
+      openSheet('studentSheet');
+    }
+
+    function submitStudentSheet(e) {
+      e.preventDefault();
+      if (currentUser?.role !== 'admin') return;
+      const rollNumber = document.getElementById('sheetStudentRoll').value.trim();
+      const name = document.getElementById('sheetStudentName').value.trim();
+      const parentMobile = cleanMobile(document.getElementById('sheetStudentMobile').value);
+      const students = getClassObj().students;
+      if (editingStudentId) {
+        const s = students.find(x => x.id === editingStudentId);
+        if (s) { s.rollNumber = rollNumber; s.name = name; if (isBoardClass()) s.parentMobile = parentMobile; }
+        persistStore(`Updated student ${name} (Class ${activeClass})`);
+      } else {
+        const obj = { id: 's_' + Date.now(), rollNumber, name };
+        if (isBoardClass()) obj.parentMobile = parentMobile;
+        students.push(obj);
+        persistStore(`Added student ${name} (Class ${activeClass})`);
+      }
+      closeSheet('studentSheet');
+      renderAll();
+      showToast('Student saved');
+    }
+
+    function deleteEditingStudent() {
+      if (currentUser?.role !== 'admin' || !editingStudentId) return;
+      const c = getClassObj();
+      c.students = c.students.filter(s => s.id !== editingStudentId);
+      Object.values(c.subjects).forEach(sub => sub.weeks.forEach(w => { if (w.marks) delete w.marks[editingStudentId]; }));
+      persistStore(`Deleted a student from Class ${activeClass}`);
+      closeSheet('studentSheet');
+      renderAll();
+      showToast('Student deleted');
+    }
+
+    // Bulk Paste Sheet (comma, tab, or space separated)
+    function openBulkImportSheet() {
+      if (currentUser?.role !== 'admin') return;
+      document.getElementById('bulkClassLabel').textContent = activeClass;
+      document.getElementById('bulkPasteText').value = '';
+      openSheet('bulkImportSheet');
+    }
+
+    function submitBulkImport(replaceAll) {
+      if (currentUser?.role !== 'admin') return;
+      const lines = document.getElementById('bulkPasteText').value.split('\n').map(l => l.trim()).filter(Boolean);
+      if (!lines.length) { showToast('Paste at least one line'); return; }
+      const parsed = [];
+      lines.forEach((line, idx) => {
+        let rollNumber = '', name = '', parentMobile = '';
+        if (line.includes(',') || line.includes('\t')) {
+          const parts = line.split(/[,\t]+/).map(p => p.trim());
+          rollNumber = parts[0] || String(idx + 1);
+          name = parts[1] || '';
+          parentMobile = cleanMobile(parts[2] || '');
+        } else {
+          // Space-separated fallback: "101 Aarav Sharma 9876543210"
+          const tokens = line.split(/\s+/);
+          rollNumber = tokens[0] || String(idx + 1);
+          if (tokens.length >= 2 && /^\d{10}$/.test(tokens[tokens.length - 1])) {
+            parentMobile = tokens[tokens.length - 1];
+            name = tokens.slice(1, -1).join(' ');
+          } else {
+            name = tokens.slice(1).join(' ');
+          }
+        }
+        if (name) {
+          const obj = { id: `s_${Date.now()}_${idx}`, rollNumber, name };
+          if (isBoardClass() || parentMobile) obj.parentMobile = parentMobile;
+          parsed.push(obj);
+        }
+      });
+      if (!parsed.length) { showToast('Use: RollNo, Name, ParentMobile'); return; }
+      if (replaceAll) getClassObj().students = parsed;
+      else getClassObj().students.push(...parsed);
+      persistStore(`Bulk pasted ${parsed.length} students into Class ${activeClass}`);
+      closeSheet('bulkImportSheet');
+      renderAll();
+      showToast(`Imported ${parsed.length} students`);
+    }
+
+    // Week Add / Edit Sheets
+    function openAddWeekSheet() {
+      const weeks = getSubjectObj().weeks;
+      editingWeekId = null;
+      document.getElementById('weekSheetTitle').textContent = `Add Week — Class ${activeClass} ${activeSubject}`;
+      document.getElementById('sheetWeekLabel').value = `Week ${weeks.length + 1}`;
+      document.getElementById('sheetWeekMax').value = weeks.length ? weeks[weeks.length - 1].maxMarks : 25;
+      document.getElementById('sheetWeekDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('weekLockWrap').classList.add('hidden');
+      document.getElementById('deleteWeekBtn').classList.add('hidden');
+      openSheet('weekSheet');
+    }
+
+    function openEditWeekSheet(id) {
+      if (currentUser?.role !== 'admin') return;
+      const w = getSubjectObj().weeks.find(x => x.id === id);
+      if (!w) return;
+      editingWeekId = id;
+      document.getElementById('weekSheetTitle').textContent = 'Edit / Lock Week';
+      document.getElementById('sheetWeekLabel').value = w.label;
+      document.getElementById('sheetWeekMax').value = w.maxMarks;
+      document.getElementById('sheetWeekDate').value = w.date || '';
+      document.getElementById('sheetWeekLocked').checked = !!w.locked;
+      document.getElementById('weekLockWrap').classList.remove('hidden');
+      document.getElementById('deleteWeekBtn').classList.remove('hidden');
+      openSheet('weekSheet');
+    }
+
+    function submitWeekSheet(e) {
+      e.preventDefault();
+      const weeks = getSubjectObj().weeks;
+      const label = document.getElementById('sheetWeekLabel').value.trim();
+      const maxMarks = Math.max(1, Number(document.getElementById('sheetWeekMax').value) || 25);
+      const date = document.getElementById('sheetWeekDate').value;
+      if (editingWeekId) {
+        const w = weeks.find(x => x.id === editingWeekId);
+        if (w) {
+          w.label = label; w.maxMarks = maxMarks; w.date = date;
+          w.locked = document.getElementById('sheetWeekLocked').checked;
+        }
+        persistStore(`Updated ${label} (${activeClass} ${activeSubject})`);
+      } else {
+        const id = 'w_' + Date.now();
+        weeks.push({ id, label, date, maxMarks, locked: false, marks: {} });
+        activeWeekId = id;
+        persistStore(`Added ${label} for Class ${activeClass} ${activeSubject}`);
+      }
+      closeSheet('weekSheet');
+      renderAll();
+      showToast('Week saved');
+    }
+
+    function deleteEditingWeek() {
+      if (currentUser?.role !== 'admin' || !editingWeekId) return;
+      getSubjectObj().weeks = getSubjectObj().weeks.filter(w => w.id !== editingWeekId);
+      syncActiveWeek();
+      persistStore(`Deleted a week from Class ${activeClass} ${activeSubject}`);
+      closeSheet('weekSheet');
+      renderAll();
+      showToast('Week deleted');
+    }
+
+    // Parent Messaging Sheet (Class 10 & 12)
+    function openNotifySheet(studentId) {
+      const s = getClassObj().students.find(x => x.id === studentId);
+      const weeks = getSubjectObj().weeks;
+      if (!s || !weeks.length) { showToast('Add a week first'); return; }
+      notifyStudentId = studentId;
+      document.getElementById('notifyMeta').textContent = `Class ${activeClass} (${activeSubject}) • ${s.name} (Roll ${s.rollNumber})`;
+      document.getElementById('notifyMobileInput').value = cleanMobile(s.parentMobile);
+      const sel = document.getElementById('notifyWeekSelect');
+      sel.innerHTML = weeks.map(w => `<option value="${w.id}">${escapeHtml(w.label)}</option>`).join('');
+      sel.value = activeWeekId || weeks[weeks.length - 1].id;
+      refreshNotifyMessage();
+      openSheet('notifySheet');
+    }
+
+    function refreshNotifyMessage() {
+      const s = getClassObj().students.find(x => x.id === notifyStudentId);
+      const w = getSubjectObj().weeks.find(x => x.id === document.getElementById('notifyWeekSelect').value);
+      if (!s || !w) return;
+      const raw = w.marks?.[s.id];
+      const markText = raw === 'AB' ? 'Absent (AB)' : (raw === undefined ? 'Not graded' : `${raw}/${w.maxMarks}`);
+      document.getElementById('notifyMessageText').value =
+        `GSSS Bhainswara - Class ${activeClass} (${activeSubject})\nStudent: ${s.name} (Roll No: ${s.rollNumber})\nTest: ${w.label}\nMarks Obtained: ${markText}\nPlease encourage regular practice.`;
+    }
+
+    function sendParentSMS() {
+      const mob = cleanMobile(document.getElementById('notifyMobileInput').value);
+      if (mob.length < 10) { showToast('Enter a valid 10-digit mobile'); return; }
+      window.location.href = `sms:+91${mob}?body=${encodeURIComponent(document.getElementById('notifyMessageText').value)}`;
+    }
+
+    function sendParentWhatsApp() {
+      const mob = cleanMobile(document.getElementById('notifyMobileInput').value);
+      if (mob.length < 10) { showToast('Enter a valid 10-digit mobile'); return; }
+      window.open(`https://wa.me/91${mob}?text=${encodeURIComponent(document.getElementById('notifyMessageText').value)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta);
+    }
+    function copyNotifyMessage() { copyTextFallback(document.getElementById('notifyMessageText').value); showToast('Message copied'); }
+
+    // Admin Teacher Account Management
+    function openEditTeacherSheet(id) {
+      const t = store.teachers.find(x => x.id === id);
+      if (!t) return;
+      editingTeacherId = id;
+      document.getElementById('editTeacherName').value = t.name;
+      document.getElementById('editTeacherPin').value = t.pin;
+      document.getElementById('editTeacherNote').value = t.note || '';
+      openSheet('teacherEditSheet');
+    }
+
+    function submitTeacherEdit(e) {
+      e.preventDefault();
+      const t = store.teachers.find(x => x.id === editingTeacherId);
+      if (!t) return;
+      t.name = document.getElementById('editTeacherName').value.trim() || t.name;
+      t.pin = document.getElementById('editTeacherPin').value.trim() || '1111';
+      t.note = document.getElementById('editTeacherNote').value.trim();
+      persistStore(`Updated teacher account: ${t.name}`);
+      populateTeacherDropdown();
+      closeSheet('teacherEditSheet');
+      renderMonitor();
+      showToast('Teacher updated');
+    }
+
+    function openAdminPinSheet() {
+      document.getElementById('newAdminPinInput').value = store.adminPin;
+      openSheet('adminPinSheet');
+    }
+
+    function submitAdminPin(e) {
+      e.preventDefault();
+      const np = document.getElementById('newAdminPinInput').value.trim();
+      if (!np) return;
+      store.adminPin = np;
+      persistStore('Changed Admin PIN');
+      closeSheet('adminPinSheet');
+      showToast('Admin PIN updated');
+    }
+
+    // Export / Backup / Restore
+    function exportCSV() {
+      const weeks = getSubjectObj().weeks;
+      const board = isBoardClass();
+      const header = ['Roll Number', 'Student Name', ...(board ? ['Parent Mobile'] : []), ...weeks.map(w => `${w.label} (/${w.maxMarks})`), 'Average (%)'];
+      const rows = getSortedStudents().map(s => {
+        const st = getStudentStats(s.id);
+        return [s.rollNumber, s.name, ...(board ? [cleanMobile(s.parentMobile)] : []), ...weeks.map(w => w.marks?.[s.id] ?? ''), st.avg !== null ? st.avg.toFixed(1) : ''];
+      });
+      const csv = [header, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `GSSS_Bhainswara_Class_${activeClass}_${activeSubject}.csv`;
+      a.click();
+      showToast('CSV exported');
+    }
+
+    function exportBackupJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' }));
+      a.download = `GSSS_Bhainswara_Full_Backup.json`;
+      a.click();
+      showToast('Full backup saved');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.classes) {
+            store = parsed;
+            ensureStoreIntegrity();
+            persistStore('Restored full JSON backup');
+            populateTeacherDropdown();
+            renderAll();
+            showToast('Backup restored');
+          } else showToast('Invalid backup file');
+        } catch { showToast('Could not read file'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function renderAll() {
+      if (activeTab === 'progress') renderProgress();
+      else if (activeTab === 'marks') renderMarks();
+      else if (activeTab === 'students') renderStudents();
+      else if (activeTab === 'monitor') renderMonitor();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      populateTeacherDropdown();
+    });
+  </script>
+</body>
+</html>
